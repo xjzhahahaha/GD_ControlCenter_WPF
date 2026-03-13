@@ -1,0 +1,208 @@
+﻿<UserControl x:Class="GD_ControlCenter_WPF.Views.Pages.ControlPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:components="clr-namespace:GD_ControlCenter_WPF.Views.Components"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Background="{DynamicResource MaterialDesignPaper}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="{Binding DashboardHeight}" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="5.6*" />
+                    <ColumnDefinition Width="3.4*" />
+                </Grid.ColumnDefinitions>
+
+                <materialDesign:Card Grid.Column="0" Margin="5,5,0,2.5" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2">
+                    <Button Style="{StaticResource MaterialDesignFlatButton}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Height="Auto" Padding="0"
+                            Command="{Binding FireCommand}">
+                        <TextBlock Text="点火" FontSize="24" FontWeight="Bold" Foreground="IndianRed" 
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Button>
+                </materialDesign:Card>
+
+                <components:DeviceControlCard Grid.Column="1" 
+                                              DataContext="{Binding Devices[0]}" 
+                                              Margin="5,5,0,2.5"/>
+
+                <components:DeviceControlCard Grid.Column="2" 
+                                              DataContext="{Binding Devices[1]}" 
+                                              Margin="5,5,5,2.5"/>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.65*" />
+                    <ColumnDefinition Width="1.65*" />
+                    <ColumnDefinition Width="1.65*" />
+                    <ColumnDefinition Width="1.65*" />
+                    <ColumnDefinition Width="3.4*" />
+                </Grid.ColumnDefinitions>
+
+                <materialDesign:Card Grid.Column="0" Margin="5,5,0,5" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2">
+                    <components:BatteryIcon DataContext="{Binding BatterySvc}" 
+                                            HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Column="1" Margin="5,2.5,0,5" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2">
+                    <Button Style="{StaticResource MaterialDesignFlatButton}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Height="Auto" Padding="0"
+                            Command="{Binding SamplingConfigCommand}">
+                        <TextBlock Text="采样配置" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource PrimaryHueMidBrush}" 
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Button>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Column="2" Margin="5,2.5,0,5" UniformCornerRadius="8" materialDesign:ElevationAssist.Elevation="Dp2">
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="转向阀门" FontSize="12" Foreground="{DynamicResource PurpleThemeBrush}" Opacity="0.5"
+                                   HorizontalAlignment="Left" VerticalAlignment="Top"/>
+
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock x:Name="TxtCH1" Text="1" VerticalAlignment="Center" Margin="0,0,12,0" 
+                                       FontSize="14" FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource PurpleThemeBrush}"/>
+                                        <Setter Property="Opacity" Value="0.5"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSteeringValveActive}" Value="False">
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <ToggleButton Style="{StaticResource PurpleSwitchStyle}"
+                                          IsChecked="{Binding IsSteeringValveActive, Mode=TwoWay}"
+                                          ToolTip="切换转向阀通道">
+                                <materialDesign:PackIcon Kind="ArrowLeft" RenderTransformOrigin=".5,.5" />
+                                <materialDesign:ToggleButtonAssist.OnContent>
+                                    <materialDesign:PackIcon Kind="ArrowRight" />
+                                </materialDesign:ToggleButtonAssist.OnContent>
+                            </ToggleButton>
+
+                            <TextBlock x:Name="TxtCH2" Text="2" VerticalAlignment="Center" Margin="12,0,0,0" 
+                                       FontSize="14" FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource PurpleThemeBrush}"/>
+                                        <Setter Property="Opacity" Value="0.5"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSteeringValveActive}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Column="3" Margin="5,2.5,0,5" UniformCornerRadius="8"
+                                     materialDesign:ElevationAssist.Elevation="Dp2">
+                    <Button Command="{Binding Devices[3].OpenDetailCommand}"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            Height="Auto" Padding="0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <materialDesign:PackIcon Kind="AxisArrow" VerticalAlignment="Center" Margin="0,0,8,0" 
+                                       Foreground="Black"/>
+                            <TextBlock Text="三维平台" FontSize="20" FontWeight="Bold" 
+                                       Foreground="Black"/>
+                        </StackPanel>
+                    </Button>
+                </materialDesign:Card>
+
+                <components:DeviceControlCard Grid.Column="4" 
+                                  DataContext="{Binding Devices[2]}" 
+                                  Margin="5,2.5,5,5"/>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="80" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="{Binding ParamHeaderHeight}" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="{DynamicResource MaterialDesignPaper}" Margin="5,2,2.5,2" CornerRadius="4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="积分时间:" VerticalAlignment="Center" Opacity="0.6" Margin="0,0,5,0"/>
+                            <Button Style="{StaticResource MaterialDesignFlatButton}" 
+                                    Content="{Binding SpecVM.IntegrationTimeMs, StringFormat={}{0} ms}"
+                                    Padding="4,0" Height="24"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="平均次数:" VerticalAlignment="Center" Opacity="0.6" Margin="0,0,5,0"/>
+                            <Button Style="{StaticResource MaterialDesignFlatButton}" 
+                                    Content="{Binding SpecVM.AveragingCount}"
+                                    Padding="4,0" Height="24"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="2" Text="{Binding StatusInfo}" 
+                                   VerticalAlignment="Center" HorizontalAlignment="Center" 
+                                   FontWeight="Bold" Foreground="{DynamicResource PrimaryHueMidBrush}"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Background="Black" Margin="5,0,2.5,5" CornerRadius="8">
+                    <ScottPlot:WpfPlot x:Name="SpecPlot" />
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1" Margin="2.5,0,5,5">
+                <UniformGrid Columns="1" Rows="5">
+                    <Button Style="{StaticResource SideOperationButtonStyle}" Content="{Binding SpecVM.MeasurementButtonText}"
+                            Command="{Binding ToggleSpectrometerCommand}" />
+                    <Button Style="{StaticResource SideOperationButtonStyle}" Content="文件操作" />
+                    <Button Style="{StaticResource SideOperationButtonStyle}" Content="单幅保存" />
+                    <Button Style="{StaticResource SideOperationButtonStyle}" Content="脚本保存" />
+                    <Button Style="{StaticResource SideOperationButtonStyle}" Content="{Binding FullScreenButtonText}"
+                            Command="{Binding ToggleFullScreenCommand}" />
+                </UniformGrid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
